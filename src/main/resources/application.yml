@@ -1,0 +1,58 @@
+spring:
+  application:
+    name: promo-engine
+  
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:promo_engine}
+    username: ${DB_USERNAME:pos}
+    password: ${DB_PASSWORD:pos}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 20000
+  
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+        default_schema: public
+  
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6380}
+      password: ${REDIS_PASSWORD:}
+
+server:
+  port: ${SERVER_PORT:7070}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when_authorized
+
+promo-engine:
+  cache:
+    rules-ttl-seconds: 300
+    schedule-ttl-seconds: 3600
+  security:
+    jwt-secret: ${JWT_SECRET:dGhpc2lzYXNlY3JldGtleWZvcmFkbWluYXBwYW5kdXNlcmF1dGh0eXBldGVzdCFAIyQ=} 
+    jwt-expiration-hours: 24
+  rate-limit:
+    evaluation-per-minute: 100
+    admin-per-minute: 30
+  evaluation:
+    slow-threshold-ms: 500
